@@ -50,7 +50,7 @@ interface TabContextType {
 const TabContext = createContext<TabContextType | undefined>(undefined);
 
 export function TabProvider({ children }: { children: React.ReactNode }) {
-  const [activeTab, setActiveTab] = useState<SectionTab>('executive');
+  const [activeTab, setActiveTab] = useState<SectionTab>('proteus');
   const [userMode, setUserMode] = useState<UserMode>('expert');
   const [selectedProtein, setSelectedProtein] = useState<string>('1M17');
   const [smilesInput, setSmilesInput] = useState<string>('CC1=C(C=C(C=C1)NC2=NC=CC(=N2)C3=CN=CC=C3)NC(=O)C4=CC=C(C=C4)CN5CCN(C)CC5');

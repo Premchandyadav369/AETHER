@@ -1,53 +1,60 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Menu, X, ArrowUpRight, Atom, Scan, Dna, Activity, Layers3 } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Atom, Scan, Dna, Activity, Layers3, Bot, Compass, Sparkles } from 'lucide-react';
+import { useTab, SectionTab } from '../../TabContext';
 
-export type ProteusNavTab = 'Structure' | 'Residues' | 'Binding Sites' | 'Proteins' | 'Analysis' | 'Live View';
+export type ProteusNavTab =
+  | 'Hero'
+  | 'Structure'
+  | 'Residues'
+  | 'Binding Sites'
+  | 'Proteins'
+  | 'Analysis'
+  | 'Live View'
+  | 'Beginner';
 
 interface NavigationProps {
-  activeTab?: ProteusNavTab;
-  onTabChange?: (tab: ProteusNavTab) => void;
-  onGetStarted?: () => void;
   className?: string;
+  onGetStarted?: () => void;
 }
 
-const NAV_ITEMS: ProteusNavTab[] = [
-  'Structure',
-  'Residues',
-  'Binding Sites',
-  'Proteins',
-  'Analysis',
-  'Live View'
+const NAV_ITEMS: { label: ProteusNavTab; tabKey: SectionTab }[] = [
+  { label: 'Hero', tabKey: 'proteus' },
+  { label: 'Structure', tabKey: 'proteins' },
+  { label: 'Residues', tabKey: 'precision' },
+  { label: 'Binding Sites', tabKey: 'docking' },
+  { label: 'Proteins', tabKey: 'generator' },
+  { label: 'Analysis', tabKey: 'digitaltwin' },
+  { label: 'Live View', tabKey: 'intelligence' },
+  { label: 'Beginner', tabKey: 'beginner' }
 ];
 
 export default function Navigation({
-  activeTab = 'Structure',
-  onTabChange,
-  onGetStarted,
-  className = ''
+  className = '',
+  onGetStarted
 }: NavigationProps) {
+  const { activeTab, setActiveTab, setIsCopilotOpen, setIsCommandPaletteOpen } = useTab();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSelectTab = (tab: ProteusNavTab) => {
-    onTabChange?.(tab);
+  const handleSelectTab = (tabKey: SectionTab) => {
+    setActiveTab(tabKey);
     setMobileMenuOpen(false);
   };
 
+  // Determine which nav item is active
+  const currentNav = NAV_ITEMS.find(n => n.tabKey === activeTab) || NAV_ITEMS[0];
+
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-[100] flex items-center justify-between p-4 sm:p-5 select-none ${className}`}
+      className={`fixed top-0 left-0 right-0 z-[100] flex items-center justify-between p-4 sm:p-5 select-none bg-black/40 backdrop-blur-md border-b border-white/5 transition-all duration-300 ${className}`}
       aria-label="Main Navigation"
     >
       {/* Brand: Geometric Logo + Wordmark */}
       <div className="flex items-center gap-3">
-        <a
-          href="#structure"
-          onClick={(e) => {
-            e.preventDefault();
-            handleSelectTab('Structure');
-          }}
-          className="flex items-center gap-3 text-white group focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg p-1"
+        <button
+          onClick={() => handleSelectTab('proteus')}
+          className="flex items-center gap-3 text-white group focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg p-1 text-left"
         >
           {/* Geometric Structural / Molecular Diamond Logo (26x26) */}
           <svg
@@ -82,36 +89,51 @@ export default function Navigation({
               Structural Biology / AI
             </span>
           </div>
-        </a>
+        </button>
       </div>
 
       {/* Desktop Center Pill Navigation */}
-      <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-2 py-1.5 items-center gap-1 shadow-lg">
+      <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-2 py-1.5 items-center gap-1 shadow-xl">
         {NAV_ITEMS.map((item) => {
-          const isActive = activeTab === item;
+          const isActive = activeTab === item.tabKey;
           return (
             <button
-              key={item}
-              onClick={() => handleSelectTab(item)}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              key={item.label}
+              onClick={() => handleSelectTab(item.tabKey)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                 isActive
-                  ? 'bg-white text-gray-900 shadow-sm'
+                  ? 'bg-white text-gray-900 shadow-sm font-semibold'
                   : 'text-white/80 hover:bg-white/15 hover:text-white'
               }`}
             >
-              {item}
+              {item.label}
             </button>
           );
         })}
       </div>
 
-      {/* Desktop CTA / Action */}
-      <div className="hidden md:flex items-center gap-3">
+      {/* Desktop Actions & Copilot */}
+      <div className="hidden md:flex items-center gap-2.5">
         <button
-          onClick={onGetStarted}
-          className="bg-white text-gray-900 text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-gray-100 transition-all duration-200 shadow-md hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white active:scale-95"
+          onClick={() => setIsCopilotOpen(true)}
+          className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-xs transition-all flex items-center gap-1.5 backdrop-blur-md"
         >
-          Get Started
+          <Bot className="w-3.5 h-3.5 text-[#e8702a]" />
+          <span>AI Copilot</span>
+        </button>
+
+        <button
+          onClick={() => {
+            if (onGetStarted) {
+              onGetStarted();
+            } else {
+              handleSelectTab('proteins');
+            }
+          }}
+          className="bg-[#e8702a] hover:bg-[#d2611f] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-all duration-200 shadow-md hover:shadow-lg hover:shadow-[#e8702a]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 flex items-center gap-1.5"
+        >
+          <span>Explore Structure</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -127,43 +149,56 @@ export default function Navigation({
 
       {/* Mobile Sliding Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-4 top-20 bg-black/90 backdrop-blur-xl border border-white/20 rounded-3xl p-6 flex flex-col gap-3 shadow-2xl z-[110] animate-in fade-in zoom-in-95 duration-200">
+        <div className="md:hidden fixed inset-x-4 top-20 bg-black/95 backdrop-blur-2xl border border-white/20 rounded-3xl p-6 flex flex-col gap-3 shadow-2xl z-[110] animate-in fade-in zoom-in-95 duration-200">
           <div className="flex flex-col gap-1 pb-2 border-b border-white/10">
             <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-white/40">
               Structural Navigation
             </span>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item;
+              const isActive = activeTab === item.tabKey;
               return (
                 <button
-                  key={item}
-                  onClick={() => handleSelectTab(item)}
-                  className={`w-full text-left px-4 py-3 rounded-2xl text-base font-medium transition-colors flex items-center justify-between ${
+                  key={item.label}
+                  onClick={() => handleSelectTab(item.tabKey)}
+                  className={`w-full text-left px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors flex items-center justify-between ${
                     isActive
                       ? 'bg-white text-gray-900 font-semibold'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <span>{item}</span>
+                  <span>{item.label}</span>
                   {isActive && <div className="w-2 h-2 rounded-full bg-[#e8702a]" />}
                 </button>
               );
             })}
           </div>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onGetStarted?.();
-            }}
-            className="mt-2 w-full bg-[#e8702a] text-white text-sm font-semibold py-3.5 rounded-2xl hover:bg-[#d2611f] transition-colors shadow-lg flex items-center justify-center gap-2"
-          >
-            <span>Explore Structure</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
+          <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setIsCopilotOpen(true);
+              }}
+              className="w-full bg-white/10 text-white text-xs font-semibold py-3 rounded-2xl border border-white/20 flex items-center justify-center gap-1.5"
+            >
+              <Bot className="w-3.5 h-3.5 text-[#e8702a]" />
+              <span>Open AI Copilot</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleSelectTab('proteins');
+              }}
+              className="w-full bg-[#e8702a] text-white text-xs font-semibold py-3 rounded-2xl hover:bg-[#d2611f] transition-colors shadow-lg flex items-center justify-center gap-2"
+            >
+              <span>Explore Structure</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
     </nav>

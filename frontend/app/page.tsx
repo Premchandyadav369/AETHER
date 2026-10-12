@@ -27,46 +27,68 @@ import ScientificPublicationStudio from './components/ScientificPublicationStudi
 import ReportGenerator from './components/ReportGenerator';
 import ExperimentManager from './components/ExperimentManager';
 import SettingsPage from './components/SettingsPage';
-import AICopilot from './components/AICopilot';
-import CommandPalette from './components/CommandPalette';
-import { Sparkles, Command, HelpCircle, Bot, Zap, ArrowRight } from 'lucide-react';
+import { Sparkles, Command, HelpCircle, Bot, Zap, ArrowRight, Atom } from 'lucide-react';
 
 export default function MainPage() {
   const { activeTab, setActiveTab, userMode, setUserMode, setIsCommandPaletteOpen, setIsCopilotOpen, setSelectedProtein } = useTab();
 
+  // Full-screen PROTEUS Flagship Hero
+  if (activeTab === 'proteus') {
+    return (
+      <ProteinHero
+        onExplore={(st) => {
+          setSelectedProtein(st.pdbId);
+          setActiveTab('proteins');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
-      {/* Top Header Bar & Mode Toggle */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 px-4 rounded-xl glass-panel border border-slate-800 text-xs font-mono text-slate-300">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-white flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span>AETHER-RAMI V10 OMEGA</span>
-          </span>
-          <span className="text-slate-600">|</span>
-          <span className="text-slate-400">Mode: <strong className="text-cyan-400 uppercase">{userMode}</strong></span>
-        </div>
-
+      {/* Top PROTEUS Sub-Header & Workstation Status Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 px-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl text-xs font-mono text-white/70 shadow-2xl">
         <div className="flex items-center gap-3">
           <button
+            onClick={() => setActiveTab('proteus')}
+            className="flex items-center gap-2 text-white hover:text-[#e8702a] transition-colors group"
+          >
+            <div className="w-2 h-2 rounded-full bg-[#e8702a] animate-pulse" />
+            <span className="font-playfair italic text-sm font-semibold tracking-normal text-white group-hover:text-[#e8702a]">
+              PROTEUS
+            </span>
+            <span className="text-[9px] font-mono tracking-widest text-white/40 uppercase">
+              WORKSTATION
+            </span>
+          </button>
+
+          <span className="text-white/20">|</span>
+          <span className="text-white/50 text-[11px]">
+            Mode: <strong className="text-[#e8702a] uppercase">{userMode}</strong>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
             onClick={() => setUserMode(userMode === 'beginner' ? 'expert' : 'beginner')}
-            className="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 transition-colors font-bold text-[11px]"
+            className="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 transition-colors font-medium text-[11px]"
           >
             Switch to {userMode === 'beginner' ? 'Expert Mode' : 'Beginner Guided Mode'}
           </button>
 
           <button
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1.5 text-[11px]"
+            className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 flex items-center gap-1.5 text-[11px]"
+            title="Command Palette (Ctrl+K)"
           >
-            <Command className="w-3 h-3 text-cyan-400" />
-            <span>Command Palette</span>
-            <kbd className="px-1 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px]">Ctrl+K</kbd>
+            <Command className="w-3 h-3 text-[#e8702a]" />
+            <span>Search</span>
+            <kbd className="px-1 py-0.5 rounded bg-white/10 text-white/60 text-[9px]">Ctrl+K</kbd>
           </button>
 
           <button
             onClick={() => setIsCopilotOpen(true)}
-            className="px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 font-bold text-slate-950 flex items-center gap-1.5 text-[11px] shadow-[0_0_12px_rgba(0,229,255,0.2)]"
+            className="px-3.5 py-1.5 rounded-full bg-[#e8702a] hover:bg-[#d2611f] font-semibold text-white flex items-center gap-1.5 text-[11px] shadow-lg shadow-[#e8702a]/20 transition-all active:scale-95"
           >
             <Bot className="w-3.5 h-3.5 fill-current" />
             <span>AI Copilot</span>
@@ -74,35 +96,27 @@ export default function MainPage() {
         </div>
       </div>
 
-      {/* Beginner Wizard Mode Banner if active */}
+      {/* Beginner Wizard Banner if active */}
       {userMode === 'beginner' && (
-        <div className="p-4 rounded-2xl glass-panel border border-purple-500/30 bg-purple-950/20 text-xs font-mono text-purple-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-white/[0.04] border border-[#e8702a]/30 text-xs font-mono text-white/80 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-3">
-            <HelpCircle className="w-5 h-5 text-purple-400 shrink-0" />
+            <HelpCircle className="w-5 h-5 text-[#e8702a] shrink-0" />
             <div>
-              <span className="font-bold text-white block">Beginner Guided Drug Discovery Flow</span>
-              <span>1. Choose target protein → 2. Sample candidate molecules → 3. Rank top 10 leads</span>
+              <span className="font-bold text-white block">PROTEUS Beginner Guided Discovery Journey</span>
+              <span className="text-white/60">1. Pick protein lock → 2. Sample chemical candidate keys → 3. Test 3D binding affinity</span>
             </div>
           </div>
           <button
-            onClick={() => setActiveTab('workspace')}
-            className="px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold flex items-center gap-1.5 shrink-0"
+            onClick={() => setActiveTab('beginner')}
+            className="px-4 py-2 rounded-full bg-[#e8702a] hover:bg-[#d2611f] text-white font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all shadow-md"
           >
-            <span>Start Guided Step 1</span>
+            <span>Open Beginner Hub</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Render Active Workstation Module */}
-      {activeTab === 'proteus' && (
-        <ProteinHero
-          onExplore={(st) => {
-            setSelectedProtein(st.pdbId);
-            setActiveTab('proteins');
-          }}
-        />
-      )}
+      {/* Render Active Workstation Module with unified PROTEUS Theme */}
       {activeTab === 'beginner' && <BeginnerGuideHub />}
       {activeTab === 'executive' && <ExecutiveDashboard />}
       {activeTab === 'workspace' && <PipelineWorkspace />}
@@ -124,10 +138,6 @@ export default function MainPage() {
       {activeTab === 'report' && <ScientificPublicationStudio />}
       {activeTab === 'experiments' && <ExperimentManager />}
       {activeTab === 'settings' && <SettingsPage />}
-
-      {/* Modals & Overlays */}
-      <AICopilot />
-      <CommandPalette />
     </div>
   );
 }
